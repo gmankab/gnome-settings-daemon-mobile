@@ -2223,7 +2223,7 @@ main_battery_or_ups_low_changed (GsdPowerManager *manager,
         if (is_low == manager->battery_is_low)
                 return;
         manager->battery_is_low = is_low;
-        idle_configure (manager);
+
         if (is_low)
                 enable_power_saver (manager);
         else
@@ -2402,11 +2402,7 @@ update_active_power_profile (GsdPowerManager *manager)
                 power_saver_enabled = g_strcmp0 (active_profile, "power-saver") == 0;
                 if (power_saver_enabled != manager->power_saver_enabled) {
                         manager->power_saver_enabled = power_saver_enabled;
-                        idle_configure (manager);
                 }
-        } else {
-                /* p-p-d might have disappeared from the bus */
-                idle_configure (manager);
         }
 }
 
@@ -2666,10 +2662,9 @@ engine_settings_key_changed_cb (GSettings *settings,
 {
         if (g_str_has_prefix (key, "sleep-inactive") ||
             g_str_equal (key, "idle-delay") ||
-            g_str_equal (key, "idle-dim")) {
-                idle_configure (manager);
+            g_str_equal (key, "idle-dim"))
                 return;
-        }
+
         if (g_str_equal (key, "power-saver-profile-on-low-battery")) {
                 if (manager->battery_is_low &&
                     g_settings_get_boolean (settings, key))
@@ -2699,21 +2694,13 @@ engine_session_properties_changed_cb (GDBusProxy      *session,
                 active = g_variant_get_boolean (v);
                 g_debug ("Received session is active change: now %s", active ? "active" : "inactive");
                 manager->session_is_active = active;
-                /* when doing the fast-user-switch into a new account,
-                 * ensure the new account is undimmed and with the backlight on */
-                if (active)
-                        idle_set_mode (manager, GSD_POWER_IDLE_MODE_NORMAL);
-                iio_proxy_maybe_claim_light (manager);
                 g_variant_unref (v);
-
-                sync_lid_inhibitor (manager);
         }
 
         v = g_variant_lookup_value (changed, "InhibitedActions", G_VARIANT_TYPE_UINT32);
         if (v) {
                 g_variant_unref (v);
                 g_debug ("Received gnome session inhibitor change");
-                idle_configure (manager);
         }
 }
 
@@ -2875,8 +2862,6 @@ has_external_monitor_changed (GsdPowerManager *manager)
 {
 
         g_debug ("Screen configuration changed");
-
-        sync_lid_inhibitor (manager);
 }
 
 static void
@@ -3098,13 +3083,6 @@ gsd_power_manager_startup (GApplication *app)
         manager->settings_bus = g_settings_new ("org.gnome.desktop.session");
 
         /* setup ambient light support */
-        manager->iio_proxy_watch_id =
-                g_bus_watch_name (G_BUS_TYPE_SYSTEM,
-                                  "net.hadess.SensorProxy",
-                                  G_BUS_NAME_WATCHER_FLAGS_NONE,
-                                  iio_proxy_appeared_cb,
-                                  iio_proxy_vanished_cb,
-                                  manager, NULL);
         manager->ambient_norm_required = TRUE;
         manager->ambient_accumulator = -1.f;
         manager->ambient_norm_value = -1.f;
@@ -3249,7 +3227,6 @@ gsd_power_manager_shutdown (GApplication *app)
         g_clear_object (&manager->up_client);
         g_clear_object (&manager->display_config);
 
-        iio_proxy_claim_light (manager, FALSE);
         g_clear_object (&manager->iio_proxy);
 
         if (manager->inhibit_lid_switch_fd != -1) {

@@ -3363,46 +3363,7 @@ gsd_media_keys_manager_init (GsdMediaKeysManager *manager)
                 return;
         }
 
-        priv->logind_proxy =
-                g_dbus_proxy_new_sync (bus,
-                                       0,
-                                       NULL,
-                                       SYSTEMD_DBUS_NAME,
-                                       SYSTEMD_DBUS_PATH,
-                                       SYSTEMD_DBUS_INTERFACE,
-                                       NULL,
-                                       &error);
-
-        if (priv->logind_proxy == NULL) {
-                g_warning ("Failed to connect to systemd: %s",
-                           error->message);
-                g_error_free (error);
-        }
-
         g_object_unref (bus);
-
-        g_debug ("Adding system inhibitors for power keys");
-        priv->inhibit_keys_fd = -1;
-        g_dbus_proxy_call_with_unix_fd_list (priv->logind_proxy,
-                                             "Inhibit",
-                                             g_variant_new ("(ssss)",
-                                                            "handle-power-key:handle-suspend-key:handle-hibernate-key",
-                                                            g_get_user_name (),
-                                                            "GNOME handling keypresses",
-                                                            "block"),
-                                             0,
-                                             G_MAXINT,
-                                             NULL,
-                                             NULL,
-                                             inhibit_done,
-                                             manager);
-
-        g_debug ("Adding delay inhibitor for suspend");
-        priv->inhibit_suspend_fd = -1;
-        g_signal_connect (priv->logind_proxy, "g-signal",
-                          G_CALLBACK (logind_proxy_signal_cb),
-                          manager);
-        inhibit_suspend (manager);
 }
 
 static void
