@@ -23,7 +23,7 @@ packages:
     actions:
       create-archive:
         - git submodule update --init
-        - bash -c 'git ls-files --recurse-submodules | tar --transform "s|^|gnome-settings-daemon-48^mobile-devel/|" -caf .packit_rpm/gnome-settings-daemon-48^mobile.tar.gz -T-'
+        - bash -c 'git ls-files --recurse-submodules | tar --transform "s|^|gnome-settings-daemon-48^mobile-devel/|" -caf .packit_rpm/gnome-settings-daemon-48^mobile-devel.tar.gz -T-'
         - echo '.packit_rpm/gnome-settings-daemon-48^mobile-devel.tar.gz'
       get-current-version: echo 48^mobile-devel
       post-upstream-clone:
