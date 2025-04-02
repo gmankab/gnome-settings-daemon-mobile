@@ -14,6 +14,7 @@ packages:
       get-current-version: echo 48^mobile
       post-upstream-clone:
         # Use the Fedora 42 specfile
+        - rm -rf .packit_rpm/
         - git clone https://src.fedoraproject.org/rpms/gnome-settings-daemon .packit_rpm --branch f42 --depth=1
         - rm -fv .packit_rpm/sources
         - sed -i "s/%global major_version %%(echo %{version} | cut -f 1 -d '~' | cut -f 1 -d '.')/%global major_version %%(echo %{version} | cut -f 1 -d '^' | cut -f 1 -d '~' | cut -f 1 -d '.')/" .packit_rpm/gnome-settings-daemon.spec
@@ -27,6 +28,7 @@ packages:
       get-current-version: echo 48^mobile-devel
       post-upstream-clone:
         # Use the Fedora Rawhide specfile
+        - rm -rf .packit_rpm/
         - git clone https://src.fedoraproject.org/rpms/gnome-settings-daemon .packit_rpm --depth=1
         - rm -fv .packit_rpm/sources
         - sed -i "s/%global major_version %%(echo %{version} | cut -f 1 -d '~' | cut -f 1 -d '.')/%global major_version %%(echo %{version} | cut -f 1 -d '^' | cut -f 1 -d '~' | cut -f 1 -d '.')/" .packit_rpm/gnome-settings-daemon.spec
