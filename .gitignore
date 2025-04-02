@@ -1,1 +1,3 @@
 *~
+.packit_rpm/
+*.rpm
