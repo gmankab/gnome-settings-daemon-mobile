@@ -3059,6 +3059,7 @@ gsd_power_manager_startup (GApplication *app)
         g_autoptr (GError) error = NULL;
         g_autofree char *chassis_type = NULL;
         g_debug ("Starting power manager");
+return;
         gnome_settings_profile_start (NULL);
 
         /* Check whether we are running in a VM */
@@ -3201,6 +3202,8 @@ gsd_power_manager_shutdown (GApplication *app)
 {
         GsdPowerManager *manager = GSD_POWER_MANAGER (app);
         ca_context *ca_context;
+
+return;
 
         g_debug ("Stopping power manager");
 
@@ -3489,7 +3492,7 @@ gsd_power_manager_dbus_register (GApplication    *app,
         GsdPowerManager *manager = GSD_POWER_MANAGER (app);
         GDBusInterfaceInfo **infos;
         guint i;
-
+return FALSE;
         if (!G_APPLICATION_CLASS (gsd_power_manager_parent_class)->dbus_register (app,
                                                                                   connection,
                                                                                   object_path,
@@ -3519,7 +3522,7 @@ gsd_power_manager_dbus_unregister (GApplication    *app,
                                    const char      *object_path)
 {
         GsdPowerManager *manager = GSD_POWER_MANAGER (app);
-
+return;
         g_clear_pointer (&manager->introspection_data, g_dbus_node_info_unref);
 
         G_APPLICATION_CLASS (gsd_power_manager_parent_class)->dbus_unregister (app,
