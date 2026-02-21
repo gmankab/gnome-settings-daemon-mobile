@@ -5,17 +5,17 @@ downstream_package_name: gnome-settings-daemon
 upstream_project_url: https://gitlab.gnome.org/verdre/gnome-settings-daemon-mobile
 issue_repository: https://gitlab.gnome.org/verdre/gnome-settings-daemon-mobile
 packages:
-  gnome-48-mobile:
+  gnome-49-mobile:
     actions:
       create-archive:
         - git submodule update --init
-        - bash -c 'git ls-files --recurse-submodules | tar --transform "s|^|gnome-settings-daemon-48^mobile/|" -caf .packit_rpm/gnome-settings-daemon-48^mobile.tar.gz -T-'
-        - echo '.packit_rpm/gnome-settings-daemon-48^mobile.tar.gz'
-      get-current-version: echo 48^mobile
+        - bash -c 'git ls-files --recurse-submodules | tar --transform "s|^|gnome-settings-daemon-49^mobile/|" -caf .packit_rpm/gnome-settings-daemon-49^mobile.tar.gz -T-'
+        - echo '.packit_rpm/gnome-settings-daemon-49^mobile.tar.gz'
+      get-current-version: echo 49^mobile
       post-upstream-clone:
-        # Use the Fedora 42 specfile
+        # Use the Fedora 43 specfile
         - rm -rf .packit_rpm/
-        - git clone https://src.fedoraproject.org/rpms/gnome-settings-daemon .packit_rpm --branch f42 --depth=1
+        - git clone https://src.fedoraproject.org/rpms/gnome-settings-daemon .packit_rpm --branch f43 --depth=1
         - rm -fv .packit_rpm/sources
         - sed -i "s/%global major_version %%(echo %{version} | cut -f 1 -d '~' | cut -f 1 -d '.')/%global major_version %%(echo %{version} | cut -f 1 -d '^' | cut -f 1 -d '~' | cut -f 1 -d '.')/" .packit_rpm/gnome-settings-daemon.spec
     specfile_path: .packit_rpm/gnome-settings-daemon.spec
@@ -23,9 +23,9 @@ packages:
     actions:
       create-archive:
         - git submodule update --init
-        - bash -c 'git ls-files --recurse-submodules | tar --transform "s|^|gnome-settings-daemon-48^mobile-devel/|" -caf .packit_rpm/gnome-settings-daemon-48^mobile-devel.tar.gz -T-'
-        - echo '.packit_rpm/gnome-settings-daemon-48^mobile-devel.tar.gz'
-      get-current-version: echo 48^mobile-devel
+        - bash -c 'git ls-files --recurse-submodules | tar --transform "s|^|gnome-settings-daemon-49^mobile-devel/|" -caf .packit_rpm/gnome-settings-daemon-49^mobile-devel.tar.gz -T-'
+        - echo '.packit_rpm/gnome-settings-daemon-49^mobile-devel.tar.gz'
+      get-current-version: echo 49^mobile-devel
       post-upstream-clone:
         # Use the Fedora Rawhide specfile
         - rm -rf .packit_rpm/
@@ -35,14 +35,14 @@ packages:
     specfile_path: .packit_rpm/gnome-settings-daemon.spec
 jobs:
 - job: copr_build
-  branch: gnome-48-mobile
+  branch: gnome-49-mobile
   trigger: commit
   owner: "@mobility"
   project: gnome-mobile
   targets:
     - fedora-all
   packages:
-    - gnome-48-mobile
+    - gnome-49-mobile
 - job: copr_build
   branch: mobile
   trigger: commit
